@@ -1,0 +1,31 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "movie_app",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define-from-file=env.json"
+            ]
+        },
+        {
+            "name": "movie_app (profile mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile",
+            "args": [
+                "--dart-define-from-file=env.json"
+            ]
+        },
+        {
+            "name": "movie_app (release mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "args": [
+                "--dart-define-from-file=env.json"
+            ]
+        }
+    ]
+}

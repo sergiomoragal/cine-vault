@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owned(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Reseñas: lectura pública; solo usuarios con sesión escriben;
+    // solo el autor puede borrar. Cubre también collection group.
+    match /{path=**}/reviews/{reviewId} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update: if owned(resource.data.userId);
+      allow delete: if owned(resource.data.userId);
+    }
+
+    match /movies/{movieId} {
+      allow read: if true;
+      allow create, update: if signedIn();
+    }
+
+    // Usuarios: lectura para usuarios con sesión; solo el dueño escribe.
+    match /users/{uid}/{document=**} {
+      allow read: if signedIn();
+      allow write: if owned(uid);
+    }
+
+    // Seguir usuarios: cada uno escribe en su propio "following";
+    // los seguidores se leen con collection group (requiere comodín recursivo).
+    match /{path=**}/following/{targetUid} {
+      allow read: if signedIn();
+    }
+
+    match /users/{uid}/following/{targetUid} {
+      allow create, delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
